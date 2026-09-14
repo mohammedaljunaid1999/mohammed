@@ -54,19 +54,9 @@ jobs:
           keystore="$RUNNER_TEMP/meta-comments-release.keystore"
           zipalign_bin="$(find "$ANDROID_HOME/build-tools" -name zipalign -type f | sort -V | tail -n 1)"
           apksigner_bin="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)"
-          keytool -genkeypair -v \
-            -keystore "$keystore" \
-            -storepass "$SIGNING_PASSWORD" \
-            -keypass "$SIGNING_PASSWORD" \
-            -alias meta-comments \
-            -keyalg RSA -keysize 2048 -validity 10000 \
-            -dname "CN=Meta Comments Collector, OU=Apps, O=SmartKey, L=Riyadh, C=SA"
+          keytool -genkeypair -v             -keystore "$keystore"             -storepass "$SIGNING_PASSWORD"             -keypass "$SIGNING_PASSWORD"             -alias meta-comments             -keyalg RSA -keysize 2048 -validity 10000             -dname "CN=Meta Comments Collector, OU=Apps, O=SmartKey, L=Riyadh, C=SA"
           "$zipalign_bin" -f -p 4 "$unsigned" "$aligned"
-          "$apksigner_bin" sign \
-            --ks "$keystore" \
-            --ks-pass "pass:$SIGNING_PASSWORD" \
-            --key-pass "pass:$SIGNING_PASSWORD" \
-            --out "$final" "$aligned"
+          "$apksigner_bin" sign             --ks "$keystore"             --ks-pass "pass:$SIGNING_PASSWORD"             --key-pass "pass:$SIGNING_PASSWORD"             --out "$final" "$aligned"
           "$apksigner_bin" verify --verbose "$final"
           cp "$final" "Meta_Comments_Collector_v1.0.1.apk"
 
@@ -79,10 +69,6 @@ jobs:
 
       - name: Publish direct APK release
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create meta-comments-v1.0.1 \
-            meta-comments-collector-v2/Meta_Comments_Collector_v1.0.1.apk \
-            --repo "$GITHUB_REPOSITORY" \
-            --title "Meta Comments Collector v1.0.1" \
-            --notes "Android 14 compatible build with modern APK signing."
+          gh release create meta-comments-v1.0.1             meta-comments-collector-v2/Meta_Comments_Collector_v1.0.1.apk             --repo "$GITHUB_REPOSITORY"             --title "Meta Comments Collector v1.0.1"             --notes "Android 14 compatible build with modern APK signing."
